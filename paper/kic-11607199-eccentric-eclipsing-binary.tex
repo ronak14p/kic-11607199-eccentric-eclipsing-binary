@@ -1,0 +1,1058 @@
+% Standalone manuscript. Compile twice with LuaLaTeX and Libertinus fonts.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{fontspec,amsmath,booktabs,tabularx,tikz,graphicx,hyperref}
+\setmainfont{Libertinus Serif}
+\setsansfont{Libertinus Sans}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\definecolor{sea}{HTML}{155963}
+\hypersetup{colorlinks=true,urlcolor=sea,pdfauthor={Ronak Patel (Avon Labs)}}
+\emergencystretch=3em
+\begin{document}
+{\LARGE\bfseries An early secondary eclipse in KIC 11607199, a foreground binary in the KOI-983 field\par}
+Ronak Patel (Avon Labs) \hfill December 13, 2026\par
+\textbf{Previous measurements.} Kepler DR24 and DR25 vetting already recorded the early secondary of KOI-983.02 in the diluted light of KIC 11607193. The DR25 validation report associated both threshold-crossing events (TCEs) with KIC 11607199. We remeasure the timing in a pixel aperture centered on that neighbor, test its dependence on extraction, locate the two eclipses separately in 18 quarters, and connect the Gaia foreground identification to nine TESS sectors spanning a roughly 15-year baseline with Kepler. We claim no discovery or first localization.
+
+\section*{Abstract}
+Kepler vetting reported a secondary near phase 0.496–0.497 in the aperture of the pulsator KIC 11607193. We extract the 5.1775682-day signal from Kepler Q0–Q17 pixels centered on KIC 11607199 (TIC 267671067, Gaia DR4 2132642581787012864), 5.62 arcsec away. Separate primary and secondary difference centroids favor this neighbor in 18/18 quarters each. Gaia DR3 and DR4 support a foreground cool dwarf system, with a DR4 parallax difference of 0.808 ± 0.039 mas (20.84\ensuremath{\sigma}). A dilution estimate suggests intrinsic losses near 19\% and 7.5\%.
+
+The secondary arrives \textbf{23.08 minutes early} relative to half an orbit (95\% quarter-resampling interval 22.63–23.52 minutes early). This implies apparent $e\cos\omega\approx -0.00486$ for small eccentricity and edge-on geometry. Three extraction and template choices span \textbf{\ensuremath{-}23.68 to \ensuremath{-}22.18 minutes}, a 1.50-minute spread. Without division by the pulsator, the lag is \ensuremath{-}22.18 ± 0.39 minutes (standard error), negative in every quarter. Over nine TESS sectors, 45/45 primary and 42/44 secondary windows show losses. The mean primary residual against the Kepler ephemeris is +0.76 ± 1.81 minutes. The TESS lag of \ensuremath{-}16.26 minutes is consistent with the Kepler result at the precision of these data. Resolved photometry and velocities could test the source identification and orbital interpretation.
+
+\section*{1. Archive selection}
+We queried the \href{https://exoplanetarchive.ipac.caltech.edu/docs/API_kepcandidate_columns.html}{NASA Exoplanet Archive} cumulative KOI table for all 1,889 rows with the centroid flag set. The exact query, catalog cones, POST bodies, file URLs and retrieval options are emitted by {\small\texttt{python3 fetch\_public\_data.py --list}}. The file EXTERNAL\_DATA\_SHA256SUMS.txt indexes the original sample. Selection used the following archive columns.
+
+\begin{itemize}
+\item The magnitude of the difference-image offset relative to KIC was between 5 and 18 arcsec. We excluded ephemeris-contamination flags.
+\item We required 0.6 < P < 25 days, 0.15 < duration in hours / period in days < 4, Kp < 16 and depth > 450 ppm. Blank numeric cells in this screen were treated as zero.
+\item We sorted KIC numbers as strings, retaining the last passing row per identifier. For 85 target fields, east and north offsets gave trial positions using the cosine of the target declination. We queried Gaia DR3 and the VSX snapshot within 4 arcsec of each trial position.
+\item We retained Gaia matches within 1.5 arcsec with G < 19 and no DR3 VARIABLE flag. The period rounded to three decimals had to exceed 1.2 days. A crude dilution proxy, depth in fractional units times 10 raised to 0.4(G\ensuremath{-}Kp), rounded to three decimals, had to exceed 0.018. The proxy is a screening statistic only.
+\end{itemize}
+The 12 targets are printed by the fetcher. Seven (10965740, 11093538, 3232859, 5254230, 6146418, 6677267 and 9097892) already have counterpart rows in \href{https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/AJ/151/101}{Abdul-Masih et al. 2016, table 1}. The remaining fields are 11607193, 3437776, 3852258, 6267425 and 9307105. We selected 11607193 for its nearby red counterpart, a second period distinct from the Villanova entry, both eclipse sequences and TESS coverage. This exploratory choice involved inspecting light curves. The other fields have no claimed disposition here. Neither a blind detection rate nor a complete search is inferred.
+
+\subsection*{Data for the selected system}
+\begingroup\small\raggedright\renewcommand{\arraystretch}{1.18}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Archive product & Frozen sample and use \\\midrule
+\href{https://archive.stsci.edu/missions/kepler/target_pixel_files/0116/011607193/}{Kepler MAST target pixels} & All 18 long-cadence files, Q0–Q17, 2009–2013. FITS TIME, QUALITY, FLUX and aperture WCS. \\\addlinespace[3pt]
+\href{https://mast.stsci.edu/tesscut/}{TESSCut} & 7 × 7 pixels at ICRS 289.875634°, +49.686670°. Sectors 14, 15, 40, 41, 53, 54, 55, then 74 and 75 as a separate check. Later available sectors were left unused. \\\addlinespace[3pt]
+\href{https://gea.esac.esa.int/archive/documentation/GDR4/index.html}{Gaia DR3 and DR4} & Source cones of radius 0.004° about the DR3 counterpart and the trial centroid, respectively. DR4 variability classifier and eclipsing-binary tables by source ID. \\\addlinespace[3pt]
+\href{https://irsa.ipac.caltech.edu/docs/program_interface/ztf_lightcurve_api.html}{ZTF IRSA} & 0.003° cone about the trial position. Only 71 samples for the corresponding r-band object before cuts, 66 with clean flags and inadequate primary coverage. Excluded from inference. \\\addlinespace[3pt]
+\bottomrule\end{tabularx}\par\endgroup
+The Kepler trial clock is $P_0$ = 5.177577252 days and $T_0$ = 2454965.9009561 BJD. FITS times use the supplied barycentric TDB convention. We shift Kepler TIME by 2454833 and TESS TIME by 2457000. No further light-time correction was applied. Barycentric Julian dates throughout are scientific time coordinates.
+
+\section*{2. Photometry and localization}
+Let A denote KIC 11607193 (TIC 267671065) and B denote KIC 11607199. We projected both DR4 positions with each Kepler aperture WCS. For each star we summed finite fluxes in pixels whose centers lay within 0.85 pixel. We used B/A to suppress common throughput changes. A is a variable star, so this operation can also introduce variability. The two small masks have overlapping PSF wings. We test localization independently using absolute flux differences. The catalog positions were used without proper-motion propagation. The tabulated motions imply changes below 0.1 arcsec between the Kepler and Gaia reference epochs.
+
+For TESS we summed the central 3 × 3 pixels and subtracted nine times the median of the outermost top and bottom rows. TESS cannot separate the stars. We required finite times, QUALITY = 0 and positive fluxes in both Kepler apertures or positive background-subtracted TESS flux. No rejection used the sign or size of an eclipse.
+
+For each orbit we retained points within 3.6 hours of phase 0 or 0.497. The latter was suggested by the exploratory Kepler fold and is consistent with prior vetting (§5). Each accepted event needed at least two measurements in each of three intervals, the central ±0.75 hours and both shoulders 1.7–3.6 hours away. Defining $F_0$ as the average of the two shoulder means, the signed depth is 1 \ensuremath{-} mean(central flux)/$F_0$. For each Kepler event we also formed the corresponding shoulder-minus-center image on the original pixels. We took the per-pixel median across events within each quarter and measured the flux-weighted centroid using pixels above 14\% of the image maximum. This threshold gives a descriptive center, without a PRF-derived astrometric error model.
+
+\begingroup\small\raggedright\renewcommand{\arraystretch}{1.18}\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Measurement & Primary & Secondary \\\midrule
+Kepler positive windows & 207/207 & 191/191 \\\addlinespace[3pt]
+Median Kepler aperture-ratio loss, parts per thousand & 29.50 & 12.12 \\\addlinespace[3pt]
+Quarters with centroid closer to B & 18/18 & 18/18 \\\addlinespace[3pt]
+Median distance to B, pixels & 0.122 & 0.158 \\\addlinespace[3pt]
+Median distance to A, pixels & 1.373 & 1.398 \\\addlinespace[3pt]
+TESS positive windows & 45/45 & 42/44 \\\addlinespace[3pt]
+Median TESS aperture loss, parts per thousand & 3.915 & 2.339 \\\addlinespace[3pt]
+TESS sectors 74 and 75 alone & 10/10 & 9/10 \\\addlinespace[3pt]
+\bottomrule\end{tabularx}\par\endgroup
+Quarter-mean primary losses vary from 7.2 to 54.3 parts per thousand in the Kepler ratio. Different apertures and contamination dominate this variation. The aperture ratio alone does not measure intrinsic depth. We estimate dilution separately in §4. The resolved Gaia match, the legacy KIC position and both difference-image sequences point to the same region. A still closer unseen star projected onto B remains possible.
+
+\subsection*{Eclipse profiles and timing offsets}
+\begin{center}\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[x=0.8pt,y=-0.8pt]
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base west,inner sep=0pt,text=ink] at (54,44) {\sffamily\fontsize{20.8}{22.9}\selectfont \bfseries KIC 11607199   /   Eclipse timing in the KOI-983 aperture};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base west,inner sep=0pt,text=ink] at (54,75) {\sffamily\fontsize{12.8}{14.1}\selectfont Kepler quarters 0–17 and nine TESS sectors    •    Upper profiles show primary in teal and secondary in rust};
+\definecolor{ink}{HTML}{076f80}
+\node[anchor=base west,inner sep=0pt,text=ink] at (88,117) {\sffamily\fontsize{12.8}{14.1}\selectfont \bfseries Kepler primary    /    207 events};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (88,154.71428571428572) -- (526,154.71428571428572);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (78,159.71428571428572) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (88,191.70408163265307) -- (526,191.70408163265307);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (78,196.70408163265307) {\sffamily\fontsize{10.4}{11.4}\selectfont 0.5};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (88,228.69387755102042) -- (526,228.69387755102042);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (78,233.69387755102042) {\sffamily\fontsize{10.4}{11.4}\selectfont 1};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (88,265.68367346938777) -- (526,265.68367346938777);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (78,270.68367346938777) {\sffamily\fontsize{10.4}{11.4}\selectfont 1.5};
+\definecolor{ink}{HTML}{748796}
+\draw[ink,line width=0.80pt,dashed] (307,134) -- (307,279);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (88,298) {\sffamily\fontsize{10.4}{11.4}\selectfont -3};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (161,298) {\sffamily\fontsize{10.4}{11.4}\selectfont -2};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (234,298) {\sffamily\fontsize{10.4}{11.4}\selectfont -1};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (307,298) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (380,298) {\sffamily\fontsize{10.4}{11.4}\selectfont 1};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (453,298) {\sffamily\fontsize{10.4}{11.4}\selectfont 2};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (526,298) {\sffamily\fontsize{10.4}{11.4}\selectfont 3};
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (93.47500000000001,152.57222596075042) -- (93.47500000000001,157.0705787902781);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (93.475,154.090) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (104.42500000000001,153.11415360305494) -- (104.42500000000001,155.85868385479597);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (104.425,154.258) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (115.375,152.71640202733903) -- (115.375,157.26038950887047);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (115.375,154.646) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (126.32499999999999,152.10164352883814) -- (126.32499999999999,154.74607602164522);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (126.325,153.369) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (137.27499999999998,153.09763560097286) -- (137.27499999999998,156.11142437794106);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (137.275,154.276) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (148.22499999999997,152.84521141564852) -- (148.22499999999997,156.35441397882295);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (148.225,154.636) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (159.17499999999995,152.07503674743964) -- (159.17499999999995,156.3803971167217);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (159.175,154.266) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (170.12499999999997,153.0771954064208) -- (170.12499999999997,156.43997495082058);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (170.125,154.750) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (181.07499999999996,153.5109392512163) -- (181.07499999999996,155.65477260188345);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (181.075,154.566) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (192.02499999999995,153.43946132128542) -- (192.02499999999995,156.3950270505049);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (192.025,154.721) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (202.97499999999997,154.21890775068044) -- (202.97499999999997,157.601937173173);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (202.975,156.138) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (213.92499999999995,157.1330604854657) -- (213.92499999999995,161.29056570343158);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (213.925,159.777) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (224.87499999999994,163.14586591088832) -- (224.87499999999994,168.2752716599316);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (224.875,165.767) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (235.82499999999993,172.52404475748517) -- (235.82499999999993,181.85726204636686);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (235.825,176.968) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (246.77499999999992,186.91286357082606) -- (246.77499999999992,196.71357856975143);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (246.775,191.877) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (257.7249999999999,198.5554313508713) -- (257.7249999999999,211.92339269115502);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (257.725,205.536) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (268.6749999999999,213.7561627797453) -- (268.6749999999999,226.56365693708858);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (268.675,219.053) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (279.6249999999999,224.33048890413153) -- (279.6249999999999,238.0295997160052);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (279.625,230.299) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (290.57499999999993,233.09827143751733) -- (290.57499999999993,247.66466712664317);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (290.575,240.419) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (301.52499999999986,237.84337444207188) -- (301.52499999999986,251.01082594937134);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (301.525,245.011) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (312.4749999999999,239.2049038067993) -- (312.4749999999999,252.59407959003408);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (312.475,245.680) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (323.42499999999984,232.4299700217084) -- (323.42499999999984,249.2158716008333);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (323.425,239.871) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (334.3749999999999,223.1483644774098) -- (334.3749999999999,237.06924358529244);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (334.375,231.094) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (345.3249999999999,214.7017605107678) -- (345.3249999999999,226.87849740364732);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (345.325,219.964) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (356.27499999999986,202.11089810833343) -- (356.27499999999986,212.8353417977504);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (356.275,206.726) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (367.22499999999985,185.49319835812915) -- (367.22499999999985,195.52333972505167);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (367.225,190.919) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (378.17499999999984,173.49185824531793) -- (378.17499999999984,182.22562397494164);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (378.175,178.602) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (389.12499999999983,162.82969607353334) -- (389.12499999999983,169.62318290961255);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (389.125,165.725) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (400.0749999999998,156.75458243633076) -- (400.0749999999998,161.5776371143614);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (400.075,159.850) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (411.02499999999986,154.90842954444244) -- (411.02499999999986,157.9078679691784);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (411.025,156.048) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (421.9749999999998,154.18813277944074) -- (421.9749999999998,157.06815543175782);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (421.975,155.400) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (432.9249999999998,153.56044483939388) -- (432.9249999999998,156.14820858957887);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (432.925,154.894) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (443.87499999999983,153.84033262903637) -- (443.87499999999983,156.56756057904727);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (443.875,154.990) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (454.8249999999998,152.98895572046234) -- (454.8249999999998,156.57067783652383);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (454.825,154.997) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (465.7749999999998,153.20632003178346) -- (465.7749999999998,156.88961803202602);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (465.775,155.147) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (476.72499999999974,153.00769662060588) -- (476.72499999999974,157.2735611710757);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (476.725,155.645) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (487.6749999999998,152.89872533200463) -- (487.6749999999998,156.91417589032096);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (487.675,154.584) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (498.62499999999983,153.5450418730979) -- (498.62499999999983,156.6286395196568);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (498.625,155.367) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (509.57499999999976,153.06144085707447) -- (509.57499999999976,157.94809853992544);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (509.575,155.460) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (520.5249999999997,153.39264731539302) -- (520.5249999999997,157.34628412329667);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (520.525,155.561) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=1.12pt] (93.48,154.09) -- (104.43,154.26) -- (115.38,154.65) -- (126.32,153.37) -- (137.27,154.28) -- (148.22,154.64) -- (159.17,154.27) -- (170.12,154.75) -- (181.07,154.57) -- (192.02,154.72) -- (202.97,156.14) -- (213.92,159.78) -- (224.87,165.77) -- (235.82,176.97) -- (246.77,191.88) -- (257.72,205.54) -- (268.67,219.05) -- (279.62,230.30) -- (290.57,240.42) -- (301.52,245.01) -- (312.47,245.68) -- (323.42,239.87) -- (334.37,231.09) -- (345.32,219.96) -- (356.27,206.73) -- (367.22,190.92) -- (378.17,178.60) -- (389.12,165.72) -- (400.07,159.85) -- (411.02,156.05) -- (421.97,155.40) -- (432.92,154.89) -- (443.87,154.99) -- (454.82,155.00) -- (465.77,155.15) -- (476.72,155.64) -- (487.67,154.58) -- (498.62,155.37) -- (509.57,155.46) -- (520.52,155.56);
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (88,279) -- (526,279);
+\definecolor{ink}{HTML}{19324b}
+\node[rotate=90,anchor=base,inner sep=0pt,text=ink] at (30,209) {\sffamily\fontsize{11.200000000000001}{12.3}\selectfont Relative loss};
+\definecolor{ink}{HTML}{b7461c}
+\node[anchor=base west,inner sep=0pt,text=ink] at (615,117) {\sffamily\fontsize{12.8}{14.1}\selectfont \bfseries Kepler secondary    /    191 events};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (615,154.71428571428572) -- (1053,154.71428571428572);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (605,159.71428571428572) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (615,191.70408163265307) -- (1053,191.70408163265307);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (605,196.70408163265307) {\sffamily\fontsize{10.4}{11.4}\selectfont 0.5};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (615,228.69387755102042) -- (1053,228.69387755102042);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (605,233.69387755102042) {\sffamily\fontsize{10.4}{11.4}\selectfont 1};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (615,265.68367346938777) -- (1053,265.68367346938777);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (605,270.68367346938777) {\sffamily\fontsize{10.4}{11.4}\selectfont 1.5};
+\definecolor{ink}{HTML}{748796}
+\draw[ink,line width=0.80pt,dashed] (834,134) -- (834,279);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (615,298) {\sffamily\fontsize{10.4}{11.4}\selectfont -3};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (688,298) {\sffamily\fontsize{10.4}{11.4}\selectfont -2};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (761,298) {\sffamily\fontsize{10.4}{11.4}\selectfont -1};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (834,298) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (907,298) {\sffamily\fontsize{10.4}{11.4}\selectfont 1};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (980,298) {\sffamily\fontsize{10.4}{11.4}\selectfont 2};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (1053,298) {\sffamily\fontsize{10.4}{11.4}\selectfont 3};
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (620.475,146.75409562277557) -- (620.475,157.28265208121408);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (620.475,153.435) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (631.425,148.8387880670977) -- (631.425,158.0475108415855);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (631.425,152.222) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (642.375,149.1102061897782) -- (642.375,157.57998702474706);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (642.375,152.503) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (653.325,148.09792106217395) -- (653.325,158.12809002139483);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (653.325,153.632) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (664.275,147.29431089130495) -- (664.275,156.523486478933);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (664.275,153.329) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (675.225,150.95918744363402) -- (675.225,160.31911822560497);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (675.225,155.404) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (686.175,149.71428763977062) -- (686.175,157.9401351872181);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (686.175,154.900) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (697.125,145.82419781584233) -- (697.125,157.4571305729484);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (697.125,153.866) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (708.0749999999999,153.6301347803513) -- (708.0749999999999,163.58414787259633);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (708.075,158.325) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (719.025,159.09510260596227) -- (719.025,168.08187446643228);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (719.025,163.661) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (729.9749999999999,168.15920109367136) -- (729.9749999999999,178.39001863794016);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (729.975,172.450) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (740.925,179.52836520690846) -- (740.925,188.73856785202983);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (740.925,183.950) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (751.875,191.9785719400892) -- (751.875,205.80825321398356);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (751.875,199.139) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (762.8249999999999,207.98721667083322) -- (762.8249999999999,223.28610625969083);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (762.825,214.394) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (773.7749999999999,219.28111066405808) -- (773.7749999999999,233.81404689249598);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (773.775,225.126) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (784.7249999999999,230.1243607758091) -- (784.7249999999999,248.02931027213214);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (784.725,236.661) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (795.675,230.92953428813254) -- (795.675,249.23195722715013);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (795.675,240.900) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (806.6249999999999,236.76827739791344) -- (806.6249999999999,254.3306975128412);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (806.625,246.540) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (817.5749999999999,230.70976734787303) -- (817.5749999999999,248.92932619540386);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (817.575,242.562) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (828.5249999999999,230.0328217786319) -- (828.5249999999999,244.05762104664166);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (828.525,235.384) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (839.4749999999999,219.6825388418168) -- (839.4749999999999,232.68921597575064);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (839.475,226.942) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (850.4249999999998,206.6740579970566) -- (850.4249999999998,221.01483251069067);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (850.425,212.820) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (861.3749999999999,191.65332941270367) -- (861.3749999999999,205.54964905875724);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (861.375,199.102) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (872.3249999999998,179.0403174145615) -- (872.3249999999998,188.4282925346276);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (872.325,184.621) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (883.2749999999999,169.31643338596024) -- (883.2749999999999,179.100888644425);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (883.275,174.140) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (894.2249999999999,158.21307956783377) -- (894.2249999999999,169.92317140101105);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (894.225,163.055) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (905.1749999999998,154.54552088228272) -- (905.1749999999998,160.33517267549703);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (905.175,157.519) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (916.1249999999998,152.3454442375872) -- (916.1249999999998,161.73733980988868);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (916.125,156.165) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (927.0749999999998,149.02270895155795) -- (927.0749999999998,156.49956113408555);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (927.075,153.677) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (938.0249999999999,151.64748256552048) -- (938.0249999999999,161.72076544198308);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (938.025,155.328) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (948.9749999999998,151.97706267926498) -- (948.9749999999998,160.02828088101245);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (948.975,156.614) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (959.9249999999997,152.87141253758395) -- (959.9249999999997,160.50110888503073);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (959.925,156.167) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (970.8749999999998,151.4322912247902) -- (970.8749999999998,160.0229463173917);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (970.875,155.562) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (981.8249999999998,151.58903749326836) -- (981.8249999999998,159.763604346605);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (981.825,155.351) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (992.7749999999999,154.29638303913447) -- (992.7749999999999,164.63731717520906);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (992.775,157.912) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1003.7249999999997,151.03347851145736) -- (1003.7249999999997,161.4952418640596);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1003.725,155.429) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1014.6749999999997,152.45661874477858) -- (1014.6749999999997,161.15866540114592);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1014.675,156.622) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1025.6249999999998,149.15610731067957) -- (1025.6249999999998,160.8364232837735);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1025.625,153.908) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1036.5749999999998,151.51707150986118) -- (1036.5749999999998,161.76182401021643);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1036.575,155.697) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1047.5249999999996,150.29255423744874) -- (1047.5249999999996,161.66309867186652);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1047.525,155.959) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=1.12pt] (620.48,153.44) -- (631.42,152.22) -- (642.38,152.50) -- (653.33,153.63) -- (664.27,153.33) -- (675.23,155.40) -- (686.17,154.90) -- (697.12,153.87) -- (708.07,158.33) -- (719.02,163.66) -- (729.97,172.45) -- (740.92,183.95) -- (751.88,199.14) -- (762.82,214.39) -- (773.77,225.13) -- (784.72,236.66) -- (795.67,240.90) -- (806.62,246.54) -- (817.57,242.56) -- (828.52,235.38) -- (839.47,226.94) -- (850.42,212.82) -- (861.37,199.10) -- (872.32,184.62) -- (883.27,174.14) -- (894.22,163.05) -- (905.17,157.52) -- (916.12,156.16) -- (927.07,153.68) -- (938.02,155.33) -- (948.97,156.61) -- (959.92,156.17) -- (970.87,155.56) -- (981.82,155.35) -- (992.77,157.91) -- (1003.72,155.43) -- (1014.67,156.62) -- (1025.62,153.91) -- (1036.57,155.70) -- (1047.52,155.96);
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (615,279) -- (1053,279);
+\definecolor{ink}{HTML}{076f80}
+\node[anchor=base west,inner sep=0pt,text=ink] at (88,342) {\sffamily\fontsize{12.8}{14.1}\selectfont \bfseries TESS primary    /    45 events};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (88,376.05882352941177) -- (526,376.05882352941177);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (78,381.05882352941177) {\sffamily\fontsize{10.4}{11.4}\selectfont -4};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (88,410.1764705882353) -- (526,410.1764705882353);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (78,415.1764705882353) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (88,444.29411764705884) -- (526,444.29411764705884);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (78,449.29411764705884) {\sffamily\fontsize{10.4}{11.4}\selectfont 4};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (88,478.4117647058823) -- (526,478.4117647058823);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (78,483.4117647058823) {\sffamily\fontsize{10.4}{11.4}\selectfont 8};
+\definecolor{ink}{HTML}{748796}
+\draw[ink,line width=0.80pt,dashed] (307,359) -- (307,504);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (88,523) {\sffamily\fontsize{10.4}{11.4}\selectfont -3};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (161,523) {\sffamily\fontsize{10.4}{11.4}\selectfont -2};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (234,523) {\sffamily\fontsize{10.4}{11.4}\selectfont -1};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (307,523) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (380,523) {\sffamily\fontsize{10.4}{11.4}\selectfont 1};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (453,523) {\sffamily\fontsize{10.4}{11.4}\selectfont 2};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (526,523) {\sffamily\fontsize{10.4}{11.4}\selectfont 3};
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (93.47500000000001,377.27859645530276) -- (93.47500000000001,435.23505261760596);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (93.475,408.741) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (104.42500000000001,388.49634924200325) -- (104.42500000000001,437.8413716148686);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (104.425,412.389) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (115.375,393.90432885190444) -- (115.375,432.6348647201977);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (115.375,410.168) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (126.32499999999999,382.63664696977264) -- (126.32499999999999,430.7301513931644);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (126.325,409.854) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (137.27499999999998,388.5572605603298) -- (137.27499999999998,440.0152019576375);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (137.275,421.055) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (148.22499999999997,383.71224381796594) -- (148.22499999999997,443.04514749471383);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (148.225,414.097) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (159.17499999999995,398.2204679039211) -- (159.17499999999995,446.0139402478004);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (159.175,418.595) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (170.12499999999997,386.5462297199841) -- (170.12499999999997,448.17627090461343);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (170.125,408.435) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (181.07499999999996,384.93495875286806) -- (181.07499999999996,449.6762484915018);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (181.075,412.065) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (192.02499999999995,378.78086472627524) -- (192.02499999999995,429.8897679281851);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (192.025,411.208) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (202.97499999999997,381.623164609636) -- (202.97499999999997,436.72184200962124);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (202.975,409.490) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (213.92499999999995,383.3427350080327) -- (213.92499999999995,443.5271822451924);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (213.925,413.684) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (224.87499999999994,379.7872522822318) -- (224.87499999999994,438.7517694446538);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (224.875,402.800) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (235.82499999999993,389.4219379483016) -- (235.82499999999993,447.3369619786603);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (235.825,416.107) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (246.77499999999992,409.4761623615516) -- (246.77499999999992,465.0991194792691);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (246.775,429.804) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (257.7249999999999,399.7595313595425) -- (257.7249999999999,464.04718475267316);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (257.725,435.739) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (268.6749999999999,416.3437509989633) -- (268.6749999999999,468.08761585661415);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (268.675,442.696) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (279.6249999999999,416.9487720252405) -- (279.6249999999999,478.9565463888081);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (279.625,447.863) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (290.57499999999993,429.49781449756915) -- (290.57499999999993,494.95444825543814);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (290.575,457.182) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (301.52499999999986,427.81774322022306) -- (301.52499999999986,486.7499485921456);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (301.525,460.299) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (312.4749999999999,429.4342088976083) -- (312.4749999999999,504.59980901212066);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (312.475,458.101) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (323.42499999999984,428.0814606161906) -- (323.42499999999984,497.03626168956686);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (323.425,463.017) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (334.3749999999999,425.0801941086064) -- (334.3749999999999,477.65003948552805);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (334.375,441.603) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (345.3249999999999,417.6109188481862) -- (345.3249999999999,475.74881528615487);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (345.325,440.601) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (356.27499999999986,399.5234354854088) -- (356.27499999999986,456.2232617013767);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (356.275,420.444) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (367.22499999999985,395.8227482588291) -- (367.22499999999985,459.2346289593281);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (367.225,424.968) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (378.17499999999984,404.7867741437215) -- (378.17499999999984,444.2642218902496);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (378.175,421.006) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (389.12499999999983,392.36379318521864) -- (389.12499999999983,451.031547097548);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (389.125,417.284) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (400.0749999999998,389.5201015005384) -- (400.0749999999998,434.52858320706065);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (400.075,410.400) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (411.02499999999986,365.7841900660695) -- (411.02499999999986,426.0205303092799);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (411.025,410.162) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (421.9749999999998,380.44552934979777) -- (421.9749999999998,429.41021175932207);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (421.975,407.978) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (432.9249999999998,395.01834188447566) -- (432.9249999999998,444.39851061261214);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (432.925,414.437) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (443.87499999999983,374.9633463254988) -- (443.87499999999983,430.91169336123465);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (443.875,407.108) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (454.8249999999998,384.1792240401096) -- (454.8249999999998,438.064881282412);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (454.825,413.926) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (465.7749999999998,400.8085194571693) -- (465.7749999999998,439.33198154382904);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (465.775,422.545) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (476.72499999999974,388.60727435243916) -- (476.72499999999974,427.01880785950556);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (476.725,407.000) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (487.6749999999998,374.61687986188116) -- (487.6749999999998,425.41810187906384);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (487.675,403.645) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (498.62499999999983,392.90364687255243) -- (498.62499999999983,445.0472768091467);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (498.625,410.358) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (509.57499999999976,383.0788270085539) -- (509.57499999999976,441.2718404396254);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (509.575,405.172) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=0.92pt] (520.5249999999997,385.8298939333633) -- (520.5249999999997,422.1464709286797);
+\definecolor{ink}{HTML}{076f80}
+\fill[ink] (520.525,404.024) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{076f80}
+\draw[ink,line width=1.12pt] (93.48,408.74) -- (104.43,412.39) -- (115.38,410.17) -- (126.32,409.85) -- (137.27,421.06) -- (148.22,414.10) -- (159.17,418.59) -- (170.12,408.43) -- (181.07,412.07) -- (192.02,411.21) -- (202.97,409.49) -- (213.92,413.68) -- (224.87,402.80) -- (235.82,416.11) -- (246.77,429.80) -- (257.72,435.74) -- (268.67,442.70) -- (279.62,447.86) -- (290.57,457.18) -- (301.52,460.30) -- (312.47,458.10) -- (323.42,463.02) -- (334.37,441.60) -- (345.32,440.60) -- (356.27,420.44) -- (367.22,424.97) -- (378.17,421.01) -- (389.12,417.28) -- (400.07,410.40) -- (411.02,410.16) -- (421.97,407.98) -- (432.92,414.44) -- (443.87,407.11) -- (454.82,413.93) -- (465.77,422.54) -- (476.72,407.00) -- (487.67,403.65) -- (498.62,410.36) -- (509.57,405.17) -- (520.52,404.02);
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (88,504) -- (526,504);
+\definecolor{ink}{HTML}{19324b}
+\node[rotate=90,anchor=base,inner sep=0pt,text=ink] at (30,434) {\sffamily\fontsize{11.200000000000001}{12.3}\selectfont Loss (ppt)};
+\definecolor{ink}{HTML}{b7461c}
+\node[anchor=base west,inner sep=0pt,text=ink] at (615,342) {\sffamily\fontsize{12.8}{14.1}\selectfont \bfseries TESS secondary    /    44 events};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (615,376.05882352941177) -- (1053,376.05882352941177);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (605,381.05882352941177) {\sffamily\fontsize{10.4}{11.4}\selectfont -4};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (615,410.1764705882353) -- (1053,410.1764705882353);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (605,415.1764705882353) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (615,444.29411764705884) -- (1053,444.29411764705884);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (605,449.29411764705884) {\sffamily\fontsize{10.4}{11.4}\selectfont 4};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (615,478.4117647058823) -- (1053,478.4117647058823);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base east,inner sep=0pt,text=ink] at (605,483.4117647058823) {\sffamily\fontsize{10.4}{11.4}\selectfont 8};
+\definecolor{ink}{HTML}{748796}
+\draw[ink,line width=0.80pt,dashed] (834,359) -- (834,504);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (615,523) {\sffamily\fontsize{10.4}{11.4}\selectfont -3};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (688,523) {\sffamily\fontsize{10.4}{11.4}\selectfont -2};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (761,523) {\sffamily\fontsize{10.4}{11.4}\selectfont -1};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (834,523) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (907,523) {\sffamily\fontsize{10.4}{11.4}\selectfont 1};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (980,523) {\sffamily\fontsize{10.4}{11.4}\selectfont 2};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (1053,523) {\sffamily\fontsize{10.4}{11.4}\selectfont 3};
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (620.475,387.1616428041051) -- (620.475,445.9485429446205);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (620.475,412.564) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (631.425,390.4304848057014) -- (631.425,427.29156139866967);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (631.425,412.492) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (642.375,388.08221366156835) -- (642.375,432.9279099223178);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (642.375,413.061) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (653.325,393.9449066386413) -- (653.325,448.7481589918582);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (653.325,417.283) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (664.275,390.8277702325353) -- (664.275,432.21501744435614);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (664.275,415.573) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (675.225,379.9618319712319) -- (675.225,427.7523020564656);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (675.225,394.838) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (686.175,393.4230976983084) -- (686.175,444.2418565531061);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (686.175,416.539) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (697.125,390.08500191839624) -- (697.125,428.3674409245772);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (697.125,412.188) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (708.0749999999999,396.4637212691442) -- (708.0749999999999,447.2628684528257);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (708.075,419.862) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (719.025,391.6711306428283) -- (719.025,448.72678843811127);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (719.025,416.062) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (729.9749999999999,392.9767254856076) -- (729.9749999999999,423.6241009753059);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (729.975,411.636) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (740.925,390.88320048627907) -- (740.925,431.26114434675935);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (740.925,408.079) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (751.875,398.0711719150264) -- (751.875,444.28309835827423);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (751.875,415.738) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (762.8249999999999,399.34320281438) -- (762.8249999999999,460.30811327277854);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (762.825,426.377) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (773.7749999999999,406.2951332526567) -- (773.7749999999999,464.937635402979);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (773.775,432.109) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (784.7249999999999,403.1171535694831) -- (784.7249999999999,454.89113838148154);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (784.725,425.751) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (795.675,417.31659070431095) -- (795.675,470.1508935442644);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (795.675,439.196) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (806.6249999999999,407.85169444671743) -- (806.6249999999999,455.27904878232346);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (806.625,431.086) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (817.5749999999999,417.1024579263988) -- (817.5749999999999,458.66420241228053);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (817.575,434.748) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (828.5249999999999,416.13926711944856) -- (828.5249999999999,452.6174380241734);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (828.525,435.719) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (839.4749999999999,405.1057522810668) -- (839.4749999999999,445.3234521634226);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (839.475,425.863) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (850.4249999999998,405.8644187886259) -- (850.4249999999998,454.4283823323045);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (850.425,423.328) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (861.3749999999999,396.88161782780065) -- (861.3749999999999,439.5064129991166);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (861.375,427.292) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (872.3249999999998,396.9926600458761) -- (872.3249999999998,453.63286299419326);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (872.325,422.476) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (883.2749999999999,396.01758758162214) -- (883.2749999999999,437.24242029076805);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (883.275,412.945) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (894.2249999999999,385.86235300420987) -- (894.2249999999999,438.04693632479575);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (894.225,408.887) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (905.1749999999998,385.36071450861164) -- (905.1749999999998,439.88921153738295);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (905.175,405.370) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (916.1249999999998,385.66641979387964) -- (916.1249999999998,437.49432705343844);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (916.125,410.204) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (927.0749999999998,385.18595390892744) -- (927.0749999999998,433.4246972345328);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (927.075,408.215) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (938.0249999999999,387.4033617274255) -- (938.0249999999999,438.26073357034556);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (938.025,415.080) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (948.9749999999998,390.8736330550059) -- (948.9749999999998,425.78129762757777);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (948.975,407.765) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (959.9249999999997,377.4573194195336) -- (959.9249999999997,450.65768427395994);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (959.925,406.605) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (970.8749999999998,387.41988551669067) -- (970.8749999999998,423.71222306209563);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (970.875,404.682) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (981.8249999999998,392.4774198687495) -- (981.8249999999998,436.27373945689806);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (981.825,412.701) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (992.7749999999999,382.5675945111256) -- (992.7749999999999,422.7546592811418);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (992.775,404.771) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1003.7249999999997,393.1121792926106) -- (1003.7249999999997,448.2825360629357);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1003.725,411.142) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1014.6749999999997,379.58668789348565) -- (1014.6749999999997,433.601142342443);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1014.675,412.010) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1025.6249999999998,374.46280022812675) -- (1025.6249999999998,433.47386630458374);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1025.625,405.661) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1036.5749999999998,366.9691382893716) -- (1036.5749999999998,424.39361405347773);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1036.575,403.089) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=0.92pt] (1047.5249999999996,378.5389264701246) -- (1047.5249999999996,433.2935599000151);
+\definecolor{ink}{HTML}{b7461c}
+\fill[ink] (1047.525,404.152) circle[radius=2.48pt];
+\definecolor{ink}{HTML}{b7461c}
+\draw[ink,line width=1.12pt] (620.48,412.56) -- (631.42,412.49) -- (642.38,413.06) -- (653.33,417.28) -- (664.27,415.57) -- (675.23,394.84) -- (686.17,416.54) -- (697.12,412.19) -- (708.07,419.86) -- (719.02,416.06) -- (729.97,411.64) -- (740.92,408.08) -- (751.88,415.74) -- (762.82,426.38) -- (773.77,432.11) -- (784.72,425.75) -- (795.67,439.20) -- (806.62,431.09) -- (817.57,434.75) -- (828.52,435.72) -- (839.47,425.86) -- (850.42,423.33) -- (861.37,427.29) -- (872.32,422.48) -- (883.27,412.95) -- (894.22,408.89) -- (905.17,405.37) -- (916.12,410.20) -- (927.07,408.21) -- (938.02,415.08) -- (948.97,407.76) -- (959.92,406.60) -- (970.87,404.68) -- (981.82,412.70) -- (992.77,404.77) -- (1003.72,411.14) -- (1014.67,412.01) -- (1025.62,405.66) -- (1036.57,403.09) -- (1047.52,404.15);
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (615,504) -- (1053,504);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (560,558) {\sffamily\fontsize{12.8}{14.1}\selectfont Hours from the fitted Kepler primary or exact half-period prediction};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (54,578) -- (1066,578);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base west,inner sep=0pt,text=ink] at (54,611) {\sffamily\fontsize{13.600000000000001}{15.0}\selectfont \bfseries Secondary displacement from half an orbit  /  minutes};
+\definecolor{ink}{HTML}{233e63}
+\node[anchor=base west,inner sep=0pt,text=ink] at (54,656) {\sffamily\fontsize{12.0}{13.2}\selectfont \bfseries Kepler quarters};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (260,652) -- (1039,652);
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (476.274,644.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (519.024,648.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (500.024,652.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (500.024,656.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (509.524,660.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (509.524,644.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (523.774,648.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (523.774,652.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (476.274,656.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (485.774,660.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (514.274,644.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (514.274,648.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (495.274,652.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (519.024,656.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (495.274,660.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (509.524,644.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (547.524,648.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{233e63}
+\fill[ink] (481.024,652.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\node[anchor=base west,inner sep=0pt,text=ink] at (54,704) {\sffamily\fontsize{12.0}{13.2}\selectfont \bfseries TESS sectors};
+\definecolor{ink}{HTML}{dae2e8}
+\draw[ink,line width=0.80pt] (260,700) -- (1039,700);
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (495.274,692.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (690.024,696.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (960.774,700.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (618.774,704.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (538.024,708.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (618.774,692.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (490.524,696.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (338.524,700.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{7541a0}
+\fill[ink] (965.524,704.000) circle[radius=2.96pt];
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (279,719) -- (279,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (279,743) {\sffamily\fontsize{10.4}{11.4}\selectfont -35};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (374,719) -- (374,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (374,743) {\sffamily\fontsize{10.4}{11.4}\selectfont -30};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (469,719) -- (469,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (469,743) {\sffamily\fontsize{10.4}{11.4}\selectfont -25};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (564,719) -- (564,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (564,743) {\sffamily\fontsize{10.4}{11.4}\selectfont -20};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (659,719) -- (659,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (659,743) {\sffamily\fontsize{10.4}{11.4}\selectfont -15};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (754,719) -- (754,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (754,743) {\sffamily\fontsize{10.4}{11.4}\selectfont -10};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (849,719) -- (849,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (849,743) {\sffamily\fontsize{10.4}{11.4}\selectfont -5};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (944,719) -- (944,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (944,743) {\sffamily\fontsize{10.4}{11.4}\selectfont 0};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt] (1039,719) -- (1039,724);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base,inner sep=0pt,text=ink] at (1039,743) {\sffamily\fontsize{10.4}{11.4}\selectfont +5};
+\definecolor{ink}{HTML}{19324b}
+\draw[ink,line width=0.80pt,dashed] (944,630) -- (944,719);
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base west,inner sep=0pt,text=ink] at (54,774) {\sffamily\fontsize{11.200000000000001}{12.3}\selectfont Points above show bin medians with interquartile ranges. Kepler profiles use each eclipse type’s quarterly scale.};
+\definecolor{ink}{HTML}{19324b}
+\node[anchor=base west,inner sep=0pt,text=ink] at (54,796) {\sffamily\fontsize{11.200000000000001}{12.3}\selectfont Lower points show individual block fits with vertical jitter. TESS apertures include the brighter pulsator.};
+\end{tikzpicture}}\end{center}
+\textit{Figure 1.} Teal and rust mark the primary and secondary profiles, respectively. Both missions use the Kepler linear ephemeris fitted in §3, centered on primary or half-period predictions. We scale Kepler losses by each quarter’s mean central loss for that eclipse type. The TESS panels retain diluted flux units. Symbols are medians in 0.15-hour bins with at least four samples. Bars span the interquartile range. The lower rows use navy for Kepler and violet for TESS. Each symbol is the secondary minus primary timing offset for one quarter or sector relative to a half-period, before the small within-quarter drift correction. Vertical jitter separates coincident values.
+
+\section*{3. Timing estimator and tests}
+For each event let z be hours from its nominal center and d = 1 \ensuremath{-} F/$F_0$. At each trial shift u from \ensuremath{-}60 to +60 minutes in 0.25-minute steps, evaluate a Gaussian of width \ensuremath{\sigma} = 0.57 hours at z \ensuremath{-} u/60. Project the template orthogonally to a constant and z, then divide by its Euclidean norm. Sum the scalar products with d over events in a quarter or sector. The maximum gives the block offset. This is a symmetric timing template sampled at the cadence centers. It is not a limb-darkened binary model. The grid spacing describes the numerical search, not the exposure resolution.
+
+Fit an unweighted line c + mN in minutes to the 18 primary offsets at the mean cycle N of each quarter. The epoch is $T_0$ + c/1440 and P = $P_0$ + m/1440. With offsets $u_1$ and $u_2$, the quarter displacement in minutes is
+
+\[\Delta = u_2-u_1-0.003\times1440\,P_0-m\,(N_2-N_1).\]
+Here $N_2$ includes the fractional cycle. We average the 18 displacements equally. Each TESS sector is measured separately using the same phase seeds. Its within-sector drift correction is omitted. Ordinary sampling uncertainty is estimated by resampling whole blocks with replacement 20,000 times, seed 98302, and reporting percentile intervals. The ephemeris fit is repeated on the resampled primary blocks. We have not propagated template asymmetry or an astrophysical period change into the intervals.
+
+\begingroup\small\raggedright\renewcommand{\arraystretch}{1.18}\begin{tabularx}{\linewidth}{@{}Xrr@{}}\toprule
+Quantity & Estimate & 95\% block interval \\\midrule
+Primary epoch, BJD TDB & 2454965.902492 & 2454965.902015–2454965.903101 \\\addlinespace[3pt]
+Photometric period, days & 5.17756822 & 5.17756507–5.17757093 \\\addlinespace[3pt]
+Kepler \ensuremath{\Delta}, minutes & \ensuremath{-}23.076 & \ensuremath{-}23.516 to \ensuremath{-}22.631 \\\addlinespace[3pt]
+Kepler \ensuremath{\Delta} from B alone, minutes & \ensuremath{-}22.178 & \ensuremath{-}22.884 to \ensuremath{-}21.384 \\\addlinespace[3pt]
+TESS \ensuremath{\Delta}, minutes & \ensuremath{-}16.256 & \ensuremath{-}22.700 to \ensuremath{-}9.145 \\\addlinespace[3pt]
+Apparent $e\cos\omega$ from Kepler & \ensuremath{-}0.004862 & \ensuremath{-}0.004954 to \ensuremath{-}0.004768 \\\addlinespace[3pt]
+\bottomrule\end{tabularx}\par\endgroup
+\subsection*{Extraction sensitivity}
+Holding the quality cuts, event windows and fitted Kepler drift fixed, we reran the Gaussian timing fit on the summed B flux without dividing by A. Each event has its own B-only shoulder baseline. The original 0.25-minute grid gives \ensuremath{-}22.173 minutes. Searching ±0.25 minutes around each maximum on a 0.01-minute grid gives \textbf{\ensuremath{-}22.178 ± 0.393 minutes} (mean ± standard error over 18 quarters), ranging from \ensuremath{-}24.13 to \ensuremath{-}17.73 minutes. The corresponding fine-grid B/A mean is \ensuremath{-}23.049 minutes. Thus the change from removing the reference is about +0.9 minute even with matched grids. The means from B alone, the standard B/A fit and the single-pixel triangular fit span \textbf{1.50 minutes} (\ensuremath{-}23.68 to \ensuremath{-}22.18). This range describes the three tested reductions. It is neither a confidence interval nor a bound on all possible biases.
+
+\subsection*{Comparison over the Kepler–TESS baseline}
+TESS minus Kepler gives +6.82 ± 3.71 minutes. A two-sided Welch test on the lags from 9 sectors and 18 quarters gives t = 1.838, effective degrees of freedom 8.06 and p = 0.103. The data are consistent with zero apsidal motion. The test assumes independent blocks and has limited power to detect evolution. Secondary times differ from the extrapolated Kepler solution by up to 26.3 minutes.
+
+The nine sector primary residuals average \textbf{+0.76 ± 1.81 minutes} against the Kepler-only line, with mean sector cycles 721–1040.5. The standard error describes sector scatter conditional on that line. For a joint fit, we assign each primary block inverse-variance weight using its mission’s residual scatter about the Kepler line. We use the Kepler residual sum of squares divided by 16 and the sample variance of the nine TESS residuals. Weighted least squares gives P = 5.17756848 ± 0.00000108 days (formal 1\ensuremath{\sigma} with fixed weights). We retain the Kepler-only predictions so TESS remains an external check.
+
+As a sensitivity test for pulsations and other variability, we pre-whiten each TESS sector outside both ±3.6-hour windows. We select the strongest floating-mean Lomb–Scargle peak from 0.50 to 23.00 cycles/day in 0.01 steps, refit an intercept and sine/cosine pairs at all selected frequencies, and repeat on residuals until five modes are fitted. We subtract only the oscillatory terms from the full flux series. Repeating the timing fit gives \ensuremath{-}20.78 ± 3.62 minutes (sector mean ± standard error, median \ensuremath{-}22.37). Both codes use Astropy’s fast periodogram and independently fit the coefficients. The selected modes may include instrumental effects or orbital harmonics. This exploratory comparison neither identifies individual stellar pulsations nor replaces the unfiltered estimate. TESS cadences range from about 30 to 3.3 minutes. Equal sector weights limit the influence of the more densely sampled sectors.
+
+\subsection*{Falsification and robustness checks}
+\begin{enumerate}
+\item \textbf{Displacement null.} All 18 quarter displacements are negative. Independently reversing the sign of each paired displacement gives 2 of 262,144 permutations with absolute summed displacement at least as large as observed, two-sided p = 0.00000763. The nine TESS sectors give 8 of 512, p = 0.015625. These are conditional on sign symmetry and block independence. Multiplying the Kepler probability by 85 gives 0.000649 for a hypothetical fixed one-test-per-field screen. The exploratory choices of targets, masks and timing model prevent interpreting that number as a calibrated survey-wide probability.
+\item \textbf{Phase controls.} Shift both predicted eclipse windows by j/32 cycles for j = 1 through 15. Reapply the actual sampling and quality cuts. A pair passes only if each one-sided exact positive-depth sign tail is below 0.001. Both implementations reject all 15 shifted pairs in each survey. The smallest larger tail in any shifted pair is 0.01527 in Kepler and 0.14561 in TESS. At j = 1 and 15 the shifted centers are about 3.9 hours from a real eclipse (allowing for the phase offset at 15). The 1.7–3.6 hour shoulders partially overlap real eclipses and can depress the apparent depth. At Kepler j = 7 the primary alone passes (134/213, p = 0.0001001), while the paired secondary fails (119/206, p = 0.01527). The nominal TESS tails are $2.84\times10^{-14}$ and $5.63\times10^{-11}$. Event correlations can inflate this apparent significance. The phase controls are correlated and do not independently measure rare false-alarm rates.
+\item \textbf{Timing model.} Starting at exactly 0.5 gives \ensuremath{-}23.04 minutes. Template widths 0.45 and 0.70 hours give \ensuremath{-}23.09 and \ensuremath{-}23.10 minutes before the drift term. Dropping each quarter in turn with the global drift held fixed gives \ensuremath{-}23.21 to \ensuremath{-}22.98 minutes. A separate triangular template with 1.32-hour half-width applied to the nearest B pixel divided by A, starting at half-period, gives \ensuremath{-}23.68 minutes. This fit and the standard B/A result both use A as a reference.
+\item \textbf{External prediction.} After inspecting seven TESS sectors, we tested the same fixed windows in sectors 74 and 75. Their primary offsets from the Kepler fit are \ensuremath{-}2.00 and +2.07 minutes. Their secondary offsets are \ensuremath{-}10.79 and +26.28 minutes. The held-out secondary positive-depth count alone gives p = 0.01074 and fails the stricter 0.001 detection threshold. The held-out result is a consistency check.
+\item \textbf{Systematics.} The binary clock persists across Kepler rolls and two spacecraft. The three reductions span \ensuremath{-}23.68 to \ensuremath{-}22.18 minutes (1.50 minutes), exceeding the roughly 0.44-minute bootstrap half-width. Omitting A as a divisor leaves 18/18 negative lags. B’s pixels still contain light from A. An independent exploratory regression against A gave \ensuremath{-}21.74 ± 1.27 minutes. That separate estimate lies outside our three-method range and has no frozen implementation here. Unratioed difference images favor B at both phases. Both implementations use the same WCS calibration and epoch definitions. Shared calibration error, spot-induced asymmetry, finite integration, and correlated pulsations remain possible. The independent software test does not remove those systematics.
+\end{enumerate}
+\section*{4. Physical interpretation and predictions}
+Gaia DR4 places B at (289.87563107°, +49.68666795°), G = 17.203, BP\ensuremath{-}RP = 2.066, RUWE = 0.986 and parallax 1.7757 ± 0.0385 mas. A has parallax 0.96736 ± 0.00474 mas. Their 5.617 arcsec separation and 20.84 formal standard deviations of parallax difference favor a chance projection. This uses catalog random errors in quadrature. The two tentative parallax biases differ by only 0.0015 mas. DR3 also tabulates B at 1.7447 ± 0.0545 mas with RUWE 0.967, although the releases share observations. An uncorrected combined absolute G magnitude of 8.45 and the red color suggest a cool dwarf system. Single-star catalog parameters do not determine the two component masses.
+
+\textbf{Dilution estimate.} Gaia G magnitudes imply $F_A/F_B=73.83$ and a 1.34\% light fraction for B. In each quarter we sum positive pixels in the median difference image within 2.5 pixels of B. We divide by the median total flux of the Kepler stamp scaled by 1/74.83. The medians across quarters suggest dilution-corrected intrinsic central losses of \textbf{18.6\% and 7.5\%} for primary and secondary. This approximation assumes the G contrast transfers to Kepler and that the stamp captures both stars with similar efficiency. Other sources, bandpass differences, clipping negative noise, exposure averaging and aperture losses can bias these estimates.
+
+In the edge-on, small-e limit, $M=f-2e\sin f$ to first order. At conjunction the two true anomalies are $\pi/2-\omega$ and $3\pi/2-\omega$. Subtracting the mean anomalies gives $\pi+4e\cos\omega$. Thus $e\cos\omega\approx\pi\Delta/(2P)$, with \ensuremath{\Delta} and P in the same units. We define \ensuremath{\omega} by the first of these conjunctions. The secondary phase is 0.496905. Surface-brightness asymmetry can also shift the photometric centers. Neither e nor \ensuremath{\omega} is separately measured.
+
+\textbf{Light travel time.} For an illustrative total mass of 1 $M_{\odot}$ and P \ensuremath{\approx} 5.17758 days, Kepler’s law gives $a=[GMP^2/(4\pi^2)]^{1/3}=0.0586$ au. The one-way scale a/c = 29.23 seconds = \textbf{0.487 minute}, below 0.5 minute and about 47 times smaller than the observed lag. The circular-orbit delay in \href{https://arxiv.org/pdf/1204.3321}{Barlow, Wade \& Liss (2012), equation 1} has magnitude $2(a/c)\sin i\times |1-q|/(1+q)$, with q the component mass ratio. For $1/3\le q\le3$ this is bounded by a/c. Even allowing arbitrary positive q gives an upper limit of 2a/c = 0.974 minute at this mass. Both scales grow as total mass to the one-third power. The mass and q are unmeasured, so 0.5 minute is a conditional bound. Pure Rømer delay cannot dominate the 23-minute displacement for a cool dwarf pair.
+
+Predicted primary centers are 2454965.902492 + 5.177568223 N BJD TDB. At N = 1300 the primary is \textbf{2461696.74118}, with a formal 95\% ephemeris interval 2461696.73765–2461696.74429. The following secondary is \textbf{2461699.31394} under constant displacement. The corresponding barycentric calendar coordinates are \textbf{2027-10-18 05:47 TDB} and \textbf{2027-10-20 19:32 TDB}. Observers must convert these to site-specific arrival times before scheduling. Obtain resolved red-band coverage for at least three hours on either side of each prediction, with exposures of two minutes or less. Recurrent dips at A alone refute the attribution. A well-sampled secondary centered exactly half a period after the primary in repeated resolved observations would challenge the stationary timing interpretation. Double-lined velocities of B could separate orbital eccentricity from profile asymmetry.
+
+\section*{5. Prior art and priority limits}
+The audit used public endpoints on 13 December 2026. Catalog absence is scoped to the named releases, identifiers and query radii. The external catalog cross-checks marked below are outside the 52-file archive sample.
+
+\subsection*{Kepler catalogs and validation products}
+\begingroup\small\raggedright\renewcommand{\arraystretch}{1.18}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Source & Evidence and implications \\\midrule
+NASA KOI cumulative, DR25, supplemental and TCE & KOI-983.02 already has the 5.177577252-day period, a 1325.4 ppm depth and a 5.707 arcsec difference-image offset. DR25 includes HAS\_SEC\_TCE and CENT\_UNRESOLVED\_OFFSET. Two TCE rows have 5.1776 and 2.58875 days. KOI-983.01 is a separate approximately 7.155-day signal. \\\addlinespace[3pt]
+\href{https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJS/224/12}{Coughlin et al. (2016), ApJS 224, 12}, DR24 (external) & VizieR {\small\texttt{J/ApJS/224/12}} lists KOI 0983.02 on KIC 11607193 as a false positive with {\small\texttt{Ph-sec-dv = 0.496}} and {\small\texttt{Ph-sec-alt = 0.497}}. These rounded phases already place the secondary early. \\\addlinespace[3pt]
+\href{https://doi.org/10.3847/1538-4365/aab4f9}{Thompson et al. (2018), ApJS 235, 38}, \href{https://github.com/nasa/kepler-robovetter}{DR25 Robovetter input} (external) & In {\small\texttt{kplr\_dr25\_obs\_robovetter\_input.txt}}, TCE {\small\texttt{011607193-01}} has {\small\texttt{mod\_ph\_sec\_dv = 0.496145}} and {\small\texttt{mod\_ph\_sec\_alt = 0.497109}} (rounded). These correspond to about \ensuremath{-}28.74 and \ensuremath{-}21.56 minutes, bracketing our result. \\\addlinespace[3pt]
+\href{https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/ApJ/822/86/table6}{Morton et al. (2016), ApJ 822, 86} (external) & Table 6 includes KOI 983.02 at 5.178 days with blank false-positive probability fields. The entry provides no numerical probability. \\\addlinespace[3pt]
+\href{https://archive.stsci.edu/missions/kepler/dv_files/0116/011607193/kplr011607193_q1_q17_dr25_obs_tcert.pdf}{DR25 TCERT}, pp. 2 and 11 & Page 2 shows {\small\texttt{Sec Phase: 2.572 Days}} for P = 5.17760 days (phase 0.496755, \ensuremath{-}24.19 minutes), depth 338.4 ± 20.7 ppm, and the 17-quarter PRF difference offsets clustered at 11607199, 5.707 arcsec from the KIC target. Page 11 centers the secondary plot at phase 0.496 (20.3\ensuremath{\sigma}). Page 13 gives \ensuremath{-}458 ± 23 and \ensuremath{-}356 ± 26 ppm under two detrendings. \\\addlinespace[3pt]
+\href{https://archive.stsci.edu/missions/kepler/dv_files/0116/011607193/kplr011607193_q1_q17_dr25_obs_tcert.pdf}{DR25 TCERT}, pp. 22 and 34 & Page 22 plots the half-period TCE {\small\texttt{011607193-02}} (2.58875 days) at the same neighbor. Page 34 reports 17 good PRF quarters, offsets of 5.790 ± 0.080 arcsec from the KIC position (72.41\ensuremath{\sigma}) and 5.858 ± 0.081 arcsec from the out-of-transit centroid (72.67\ensuremath{\sigma}). These are prior localizations of both TCEs. A half-period TCE can mix eclipse types. Our difference images separate them. \\\addlinespace[3pt]
+\href{https://keplerebs.villanova.edu/overview/?k=11607193}{Villanova A}, \href{https://keplerebs.villanova.edu/overview/?k=11607199}{Villanova B}, \href{https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/AJ/151/68}{Kirk et al. 2016} & The frozen A page shows 1.1007528 days. The frozen B page states that it is absent. The frozen Kirk et al. (2016) and Abdul-Masih et al. (2016) tables have no matching KIC identifiers for this pair. \\\addlinespace[3pt]
+\href{https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/AJ/147/119}{Coughlin et al. 2014} and \href{https://arxiv.org/abs/2108.03785}{Hey et al. 2021} & Coughlin table 1 lists 983.01 at 7.154761 days. Hey table 2 lists KIC 11607193 among fits that did not converge. These entries concern the other clock or the brighter star. \\\addlinespace[3pt]
+VizieR, 10 arcsec about B & The KIC and TIC v8.2 positions identify B with 2MASS J19193015+4941121. VSX B/vsx version 2026-10-18 lists A as DSCT+GDOR at 0.550360 days. ASAS-SN II/366 lists a tentative rotation classification for A. No B entry was returned in those variable lists, Gaia DR3 I/358/veb, the \href{https://doi.org/10.3847/1538-4365/ab9cae}{Chen et al. ZTF catalogs}, or the \href{https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/258/16}{Prša et al. (2022) TESS S1–26 EB table}. Raw responses are applied and zcat. The direct VSX page returned HTTP 403. \\\addlinespace[3pt]
+\bottomrule\end{tabularx}\par\endgroup
+\section*{5. Catalog evidence (continued)}
+\begingroup\small\raggedright\renewcommand{\arraystretch}{1.18}\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}X@{}}\toprule
+Source & Evidence and implications \\\midrule
+Gaia & DR3 has no variability classification for B. DR4 flags variability with score 0.998539 and no best class. The DR4 classifier has nonzero eclipse scores. The DR4 {\small\texttt{vari\_eclipsing\_binary}} query returned only its header. DR3 {\small\texttt{vari\_eclipsing\_binary}} was checked via I/358/veb. ESA epoch photometry returned a database error and was excluded. \\\addlinespace[3pt]
+SIMBAD and NED & The CfA SIMBAD 18 arcsec cone returns only KOI-983 with 17 bibliography entries in simrefs. NED's 10.8 arcsec cone contains four infrared positions including B's 2MASS counterpart. NED provides little leverage on Galactic binary priority. \\\addlinespace[3pt]
+Literature access & Both arXiv metadata queries in the fetcher returned zero entries. They include both KIC and TIC numbers, the B Gaia and 2MASS identifiers, KOI-983 and KOI-983.02. Metadata searches miss full-text tables. The public ADS search page did not yield usable results and its API required authorization. The NASA certified false-positive working-group data query returned HTTP 520. No authentication or gate circumvention was attempted. \\\addlinespace[3pt]
+\bottomrule\end{tabularx}\par\endgroup
+\textbf{Scope of catalog non-matches.} The frozen responses above and the independent catalog searches found no dedicated EB entry for B under the checked identifiers and positions. Additional external searches yielded no match in Conroy et al. (2014, J/AJ/147/45), Armstrong et al. (2014, J/MNRAS/437/3473), Windemuth et al. (2019, J/MNRAS/489/1644), Kjurkchieva et al. (2017, J/AJ/154/105), Kim et al. (2018, J/ApJS/235/41), IJspeert et al. (2021, J/A+A/652/A120) or Gaia DR3 NSS. These are limited searches. A catalog non-match does not erase the published Kepler timing and positional evidence.
+
+\textbf{Conclusions.} The early phase and association with KIC 11607199 were already present in Kepler vetting. This reanalysis adds pixel-based timing and extraction tests, apparent $e\cos\omega$, separate Q0–Q17 difference centroids, the Gaia foreground and dilution estimates, and TESS recurrence and ephemeris checks. We make no claim of exhaustive literature coverage.
+
+\section*{Data acknowledgments}
+This work uses public NASA Kepler and TESS mission data distributed by MAST, NASA Exoplanet Archive products operated by Caltech/IPAC, ZTF data at IRSA, and data from the \href{https://www.cosmos.esa.int/gaia}{ESA Gaia mission} processed by \href{https://www.cosmos.esa.int/web/gaia/dpac/consortium}{DPAC}. It uses SIMBAD and VizieR operated at CDS, Strasbourg, NED, the AAVSO International Variable Star Index and the Villanova Kepler Eclipsing Binary Catalog.
+
+\subsection*{AI assistance and independent verification}
+AI tools assisted with the analysis, programming, writing and independent technical checks. Two separately implemented reductions agreed on 859 shared numerical results within the stated tolerances. Both use the same observations and some of the same scientific libraries. Agreement tests the implementation and cannot rule out shared calibration errors or establish priority.
+
+\end{document}
